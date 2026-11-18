@@ -1,0 +1,74 @@
+{
+  "split": "validation",
+  "training_windows": 15306,
+  "validation_windows": 3371,
+  "scored_temperature_values": 80904,
+  "scores": [
+    {
+      "model": "Persistence",
+      "mae_celsius": 4.34706564441811,
+      "rmse_celsius": 5.654740647612365,
+      "validation_windows": 3371,
+      "forecast_hours": 24
+    },
+    {
+      "model": "Repeat prior day",
+      "mae_celsius": 3.818130128930646,
+      "rmse_celsius": 4.87824153215881,
+      "validation_windows": 3371,
+      "forecast_hours": 24
+    },
+    {
+      "model": "Ridge regression",
+      "mae_celsius": 2.738852417877457,
+      "rmse_celsius": 3.646253100288413,
+      "validation_windows": 3371,
+      "forecast_hours": 24
+    },
+    {
+      "model": "GRU",
+      "mae_celsius": 2.7873608505547276,
+      "rmse_celsius": 3.7264440815325894,
+      "validation_windows": 3371,
+      "forecast_hours": 24
+    }
+  ],
+  "best_gru_epoch": 3,
+  "epochs_completed": 8,
+  "hardware": "NVIDIA GeForce RTX 3070 Ti",
+  "demo_origin_utc": "2025-01-13T00:00:00+00:00",
+  "gru_mae_by_lead_celsius": [
+    1.1094528318901367,
+    1.2874893762703927,
+    1.513810333530898,
+    1.753302093324517,
+    2.003864391307667,
+    2.226437942594847,
+    2.437462005831657,
+    2.594580593324139,
+    2.741417979529264,
+    2.8414046654394283,
+    2.975890345299007,
+    3.048311943118136,
+    3.1235983993065743,
+    3.1732077586901926,
+    3.238234059176223,
+    3.310450967289651,
+    3.333794732010354,
+    3.408766565001778,
+    3.4160062358273984,
+    3.440031758050684,
+    3.4287286100738377,
+    3.4541639550366625,
+    3.4973373439254694,
+    3.5389155068831784
+  ],
+  "gru_mae_hours_1_to_6_celsius": 1.6490594148635864,
+  "gru_mae_hours_19_to_24_celsius": 3.4625308513641357,
+  "largest_hour_24_error": {
+    "origin_utc": "2025-06-25T21:00:00+00:00",
+    "latest_input_celsius": 34.400001525878906,
+    "observed_celsius": 15.600000381469727,
+    "predicted_celsius": 32.49119567871094
+  }
+}

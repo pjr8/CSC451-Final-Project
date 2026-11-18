@@ -1,0 +1,51 @@
+{
+  "station_id": "USW00014740",
+  "task": "Temperature regression in degrees Celsius",
+  "input_hours": 336,
+  "target_hours": 24,
+  "cleaning": {
+    "raw_records": 40052,
+    "invalid_station_timestamp_or_temperature": 2,
+    "rejected_quality_or_unrecognized_source": 125,
+    "duplicate_station_timestamps": 0,
+    "retained_observations": 39925
+  },
+  "splits": {
+    "train": {
+      "start_utc_inclusive": "2023-01-02T00:00:00+00:00",
+      "end_utc_exclusive": "2024-12-30T00:00:00+00:00",
+      "examples": 15306,
+      "missing_hourly_bins": 10,
+      "windows_rejected_for_missing_hours": 1806,
+      "first_input_hour_utc": "2023-01-02T01:00:00+00:00",
+      "last_target_hour_utc": "2024-12-29T23:00:00+00:00"
+    },
+    "validation": {
+      "start_utc_inclusive": "2024-12-30T00:00:00+00:00",
+      "end_utc_exclusive": "2025-06-30T00:00:00+00:00",
+      "examples": 3371,
+      "missing_hourly_bins": 4,
+      "windows_rejected_for_missing_hours": 637,
+      "first_input_hour_utc": "2024-12-30T01:00:00+00:00",
+      "last_target_hour_utc": "2025-06-29T23:00:00+00:00"
+    },
+    "test": {
+      "start_utc_inclusive": "2025-06-30T00:00:00+00:00",
+      "end_utc_exclusive": "2025-12-29T00:00:00+00:00",
+      "examples": 2528,
+      "missing_hourly_bins": 123,
+      "windows_rejected_for_missing_hours": 1480,
+      "first_input_hour_utc": "2025-06-30T01:00:00+00:00",
+      "last_target_hour_utc": "2025-12-28T23:00:00+00:00"
+    }
+  },
+  "leakage_checks": {
+    "duplicate_policy": "Keep the last valid row per station and timestamp.",
+    "duplicate_keys_remaining": 0,
+    "subject_overlap": "One station in all splits. All input and target times are disjoint across splits.",
+    "before_split": "Fixed quality filters, timestamp parsing and duplicate removal.",
+    "after_split": "Aggregate hourly bins separately and build complete windows inside each split.",
+    "fitted_transforms": "Fit scaling and all models on training rows only.",
+    "test_evaluated": false
+  }
+}

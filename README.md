@@ -6,6 +6,19 @@ This expands the original three-hour, single-value task. It uses longer temporal
 
 The [measured full-data epoch](results/sequence/README.md) projects to **12.4 minutes for 30 epochs**, including validation and checkpoint writes, on the RTX 3070 Ti. A T4 measurement is still required; the full 30-epoch run has not yet been performed.
 
+## November 18 progress
+
+The [progress artifacts](results/progress_2026-11-18/) include the chronological split manifest, leakage audit, validation scores, learning curve, and experiment log. The initial GRU and baselines were compared on the same 3,371 validation windows. The test split is reserved for final evaluation.
+
+Run the Streamlit demo from the repository root:
+
+```bash
+python -m pip install -r requirements-app.txt
+python -m streamlit run app.py
+```
+
+Use the built-in example or upload a CSV with 336 consecutive hourly readings. The app loads the saved GRU checkpoint on CPU and displays the next 24 hourly temperatures.
+
 ## Model and exact input
 
 | Item | Specification |

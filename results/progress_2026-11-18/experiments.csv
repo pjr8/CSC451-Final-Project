@@ -1,0 +1,5 @@
+run_id,model,split,train_windows,validation_windows,epochs_run,selected_epoch,seed,mae_celsius,rmse_celsius,RUN_NOTE
+progress-01,Persistence,validation,0,3371,,,,4.34706564441811,5.654740647612365,Repeat the last observed temperature at all 24 leads.
+progress-02,Repeat prior day,validation,0,3371,,,,3.818130128930646,4.87824153215881,Repeat the last 24 observed temperatures in order.
+progress-03,Ridge regression,validation,15306,3371,,,,2.738852417877457,3.646253100288413,Fit 24 ridge outputs on the 336 lagged inputs with fixed alpha 1.0.
+progress-04,GRU,validation,15306,3371,8,3,11,2.7873608505547276,3.7264440815325894,Train the proposal GRU on all training windows and select the minimum validation MAE epoch.

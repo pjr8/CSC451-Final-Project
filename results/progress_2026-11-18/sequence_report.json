@@ -1,0 +1,125 @@
+{
+  "purpose": "24-hour temperature-curve forecasting runtime pilot",
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 3070 Ti",
+  "is_t4_measurement": false,
+  "history_hours": 336,
+  "forecast_hours": 24,
+  "model": "GRU",
+  "hidden_size": 256,
+  "layers": 3,
+  "parameter_count": 997432,
+  "head_dropout": 0.1,
+  "recurrent_dropout": 0.0,
+  "batch_size": 32,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "gradient_clip_norm": 1.0,
+  "seed": 11,
+  "full_training_examples": 15306,
+  "selected_training_examples": 15306,
+  "requested_fraction": 1.0,
+  "epochs_completed": 8,
+  "planned_full_epochs": 30,
+  "preparation_seconds": 2.561731300000247,
+  "mean_training_epoch_seconds": 21.13332082499994,
+  "estimated_full_training_minutes": 10.56666041249997,
+  "validation_seconds_per_epoch": 2.1003890874999342,
+  "estimated_full_run_minutes": 11.618694699999935,
+  "training_estimate_excludes": "data preparation, validation, and checkpoint writing",
+  "full_run_estimate_includes": "training, validation, and checkpoint writing; excludes one-time preparation",
+  "split_examples": {
+    "train": 15306,
+    "validation": 3371,
+    "test": 2528
+  },
+  "first_training_origin_utc": "2023-01-16T00:00:00+00:00",
+  "last_selected_training_origin_utc": "2024-12-28T23:00:00+00:00",
+  "scaling": {
+    "mean_celsius": 13.147896766662598,
+    "std_celsius": 9.743392944335938,
+    "fitted_on": "selected training inputs only",
+    "target_standardized": true
+  },
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "training_seconds": 21.478612099999737,
+      "training_mse_standardized": 0.21658088726949398,
+      "validation_mae_celsius": 3.2370686566536904,
+      "validation_seconds": 2.1328714999999647,
+      "checkpoint_seconds": 0.01778550000017276
+    },
+    {
+      "epoch": 2,
+      "training_seconds": 21.490854800000307,
+      "training_mse_standardized": 0.1303571847845616,
+      "validation_mae_celsius": 2.8445117172576886,
+      "validation_seconds": 2.118706999999631,
+      "checkpoint_seconds": 0.005585799999607843
+    },
+    {
+      "epoch": 3,
+      "training_seconds": 20.915704099999857,
+      "training_mse_standardized": 0.118123651532181,
+      "validation_mae_celsius": 2.7873603675853724,
+      "validation_seconds": 2.183603999999832,
+      "checkpoint_seconds": 0.006064600000172504
+    },
+    {
+      "epoch": 4,
+      "training_seconds": 23.007370400000582,
+      "training_mse_standardized": 0.10981098704909431,
+      "validation_mae_celsius": 2.900860974086456,
+      "validation_seconds": 2.171488199999658,
+      "checkpoint_seconds": 0.0
+    },
+    {
+      "epoch": 5,
+      "training_seconds": 20.57299509999939,
+      "training_mse_standardized": 0.0960428738117405,
+      "validation_mae_celsius": 3.0237211337657293,
+      "validation_seconds": 2.1602236000007906,
+      "checkpoint_seconds": 0.0
+    },
+    {
+      "epoch": 6,
+      "training_seconds": 19.756994599999416,
+      "training_mse_standardized": 0.08150347494446622,
+      "validation_mae_celsius": 3.093897201040918,
+      "validation_seconds": 2.1292414999998073,
+      "checkpoint_seconds": 0.0
+    },
+    {
+      "epoch": 7,
+      "training_seconds": 22.217721500000152,
+      "training_mse_standardized": 0.06886445228280576,
+      "validation_mae_celsius": 3.2366894854912855,
+      "validation_seconds": 2.0342006999999285,
+      "checkpoint_seconds": 0.0
+    },
+    {
+      "epoch": 8,
+      "training_seconds": 19.626314000000093,
+      "training_mse_standardized": 0.058792008584766596,
+      "validation_mae_celsius": 3.3090669565561424,
+      "validation_seconds": 1.872776199999862,
+      "checkpoint_seconds": 0.0
+    }
+  ],
+  "cleaning": {
+    "raw_records": 40052,
+    "invalid_station_timestamp_or_temperature": 2,
+    "rejected_quality_or_unrecognized_source": 125,
+    "duplicate_station_timestamps": 0,
+    "retained_observations": 39925
+  },
+  "versions": {
+    "python": "3.12.14",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1"
+  }
+}
