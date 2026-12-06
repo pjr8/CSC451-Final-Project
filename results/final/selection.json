@@ -1,0 +1,55 @@
+{
+  "frozen_at_utc": "2026-12-06T17:32:17.063894+00:00",
+  "selection_metric": "lowest validation MAE in Celsius at seed 11",
+  "selected_run_id": "E02",
+  "selected_run_note": "Learning rate 0.0003",
+  "selected_validation_mae_celsius": 2.7531387588713003,
+  "config": {
+    "learning_rate": 0.0003,
+    "optimizer": "Adam",
+    "batch_size": 32,
+    "hidden_size": 256,
+    "layers": 3,
+    "head_dropout": 0.1,
+    "max_epochs": 8,
+    "patience": 4
+  },
+  "representative_seed": 11,
+  "seed_checkpoints": [
+    {
+      "seed": 11,
+      "checkpoint": "sequence_checkpoint.pt",
+      "sha256": "f10de150d663684ca96e54633004cd8489af877b17e6284fd7231255baa4b0d7",
+      "best_epoch": 7,
+      "validation_mae_celsius": 2.7531387588713003
+    },
+    {
+      "seed": 22,
+      "checkpoint": "seed22_checkpoint.pt",
+      "sha256": "d12f31d0cea61c3199b12960ff0bb31e4a4226d195b8087fe789fd985d2b0dee",
+      "best_epoch": 4,
+      "validation_mae_celsius": 2.7819233071517604
+    },
+    {
+      "seed": 33,
+      "checkpoint": "seed33_checkpoint.pt",
+      "sha256": "75f2dfc8d8d1c7310ebaa5e6cad077f8c344ba98058924acb9792e51e6699fd5",
+      "best_epoch": 7,
+      "validation_mae_celsius": 2.788794725990052
+    }
+  ],
+  "training_windows": 15306,
+  "validation_windows": 3371,
+  "hardware": "NVIDIA GeForce RTX 3070 Ti",
+  "device": "cuda",
+  "input_hours": 336,
+  "forecast_hours": 24,
+  "parameters": 997432,
+  "software": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8"
+  }
+}

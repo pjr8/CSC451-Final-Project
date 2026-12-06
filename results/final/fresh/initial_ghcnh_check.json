@@ -1,0 +1,39 @@
+{
+  "source": {
+    "source_url": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/2026/psv/GHCNh_USW00014740_2026.psv",
+    "license": "CC0-1.0",
+    "station_id": "USW00014740",
+    "collection_started_utc": "2026-12-06T17:32:28.511210+00:00",
+    "collected_at_utc": "2026-12-06T17:32:29.516999+00:00",
+    "source_etag": "\"c881a1d8fd36c68cb27ea92eabec2fe9\"",
+    "source_last_modified": "Fri, 04 Dec 2026 08:16:04 GMT",
+    "full_source_sha256": "bec7c2e3d7af07b119578142a1549fa400307830dd6ca04d9657015e86a90288",
+    "full_source_bytes": 41562176,
+    "full_source_rows": 87508,
+    "excerpt_rows": 46658,
+    "excerpt_gzip_sha256": "ce417dc08d19ce471b43e273821297b4b3340f49fc0889923da53638fa8936d3",
+    "archive_start_utc_inclusive": "2026-06-01T00:00:00+00:00",
+    "archive_stop_utc_exclusive": "2026-12-02T00:00:00+00:00"
+  },
+  "cleaning": {
+    "raw_records": 46658,
+    "invalid_station_timestamp_or_temperature": 40820,
+    "rejected_quality_or_unrecognized_source": 5838,
+    "duplicate_station_timestamps": 0,
+    "retained_observations": 0
+  },
+  "complete_daily_cases": 0,
+  "numeric_code_counts": [
+    {
+      "source_code": "412",
+      "quality_code": "",
+      "count": 725
+    },
+    {
+      "source_code": "413",
+      "quality_code": "",
+      "count": 5113
+    }
+  ],
+  "predictions_scored": 0
+}

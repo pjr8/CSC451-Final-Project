@@ -1,2 +1,3 @@
 -r requirements.txt
-streamlit>=1.49,<2
+streamlit==1.67.0
+altair==6.3.0

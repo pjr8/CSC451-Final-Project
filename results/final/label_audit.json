@@ -1,0 +1,14 @@
+{
+  "method": "Independent reconstruction from NOAA raw PSV with Python csv and datetime.",
+  "sample_seed": 451,
+  "train_windows": 50,
+  "validation_windows": 50,
+  "windows_checked": 100,
+  "windows_agreed": 100,
+  "input_values_agreed": 33600,
+  "target_values_agreed": 2400,
+  "units": "Degrees Celsius as specified by NOAA GHCNh.",
+  "test_windows_checked": 0,
+  "manual_team_labels": false,
+  "two_person_labeling_performed": false
+}

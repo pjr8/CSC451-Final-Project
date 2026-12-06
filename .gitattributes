@@ -1,3 +1,5 @@
 *.psv -text
 *.md text eol=lf
 *.txt text eol=lf
+# The evaluation receipts contain hashes of the exact result bytes.
+results/final/** -text

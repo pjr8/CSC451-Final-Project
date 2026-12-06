@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements.txt
+!requirements-app.txt
+!app.py
+!sequence_pilot.py
+!pilot.py
+!.streamlit/
+!.streamlit/config.toml
+!results/
+!results/final/
+!results/final/sequence_checkpoint.pt
+!results/final/checkpoint.sha256
+!results/final/test_summary.json
+!results/final/forecast_intervals.json
+!results/final/demo_input.csv

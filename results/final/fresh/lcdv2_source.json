@@ -1,0 +1,22 @@
+{
+  "source_url": "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/access/2026/LCD_USW00014740_2026.csv",
+  "product": "NOAA NCEI LCDv2",
+  "license": "CC0-1.0",
+  "station_id": "USW00014740",
+  "collection_started_utc": "2026-12-06T17:33:56.985829+00:00",
+  "collected_at_utc": "2026-12-06T17:33:57.436415+00:00",
+  "source_etag": "\"1794335ef8ff9847790e6f6f51dfb813\"",
+  "source_last_modified": "Wed, 25 Nov 2026 23:01:35 GMT",
+  "full_source_sha256": "a49320ecca9091813a52bca8ea49188499bcbe5805038cbb9837f4d35f513452",
+  "full_source_bytes": 7330196,
+  "full_source_rows": 11765,
+  "excerpt_rows": 6115,
+  "excerpt_gzip_sha256": "fbf449e8a13de5be457147e342a96716f6f1cab07b51a408971bf40baf2005fa",
+  "amendment_sha256": "968aaf8a8a4d912a08474297fee9dbcb82cdc3df4f8f725d2dac73601aa1a808",
+  "archive_start_utc_inclusive": "2026-06-01T00:00:00+00:00",
+  "archive_stop_utc_exclusive": "2026-12-02T00:00:00+00:00",
+  "documentation": [
+    "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/doc/lcdv2_DOCUMENTATION.pdf",
+    "https://aviationweather.gov/help/data/"
+  ]
+}

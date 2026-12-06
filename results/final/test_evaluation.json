@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "opened_at_utc": "2026-12-06T17:32:31.446180+00:00",
+  "selection_sha256": "0c627d9feae91d90580fbc331d4519b5ba71f22f10cada8f365db77045ab4083",
+  "baseline_sha256": "9e3c0975d87b65eecdf17afeb111581fb50a638e92ed6c2140a863110666977d",
+  "selected_run_id": "E02",
+  "test_range_utc": [
+    "2025-06-30",
+    "2025-12-29"
+  ],
+  "completed_at_utc": "2026-12-06T17:32:36.270505+00:00",
+  "test_windows": 2528,
+  "scored_temperature_values": 60672,
+  "summary_sha256": "45d8fd4184ebdf8444e2ecef011e016c683ed82734a4206fb0f11a04e21c700e"
+}

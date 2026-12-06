@@ -1,0 +1,70 @@
+{
+  "kind": "Post-training collection of unseen historical weather observations",
+  "prospective_live_test": false,
+  "frozen_checkpoint_epoch": 7,
+  "seed": 11,
+  "forecast_cases": 30,
+  "hourly_target_count": 720,
+  "all_complete_daily_origins_in_calendar": 100,
+  "calendar_daily_origins": 153,
+  "first_origin_utc": "2026-07-01T00:00:00+00:00",
+  "last_origin_utc": "2026-08-21T00:00:00+00:00",
+  "last_target_utc": "2026-08-22T00:00:00+00:00",
+  "target_intervals_overlap": false,
+  "input_histories_can_overlap": true,
+  "observed_target_mean_celsius": 23.819581985473633,
+  "median_observed_daily_swing_celsius": 11.09999942779541,
+  "cleaning_counts_for_archive_excerpt": {
+    "raw_records": 6115,
+    "missing_or_invalid_station_timestamp_or_temperature": 812,
+    "excluded_non_metar_reports": 658,
+    "excluded_timestamp_mismatches": 4,
+    "excluded_temperature_mismatches_after_time_check": 0,
+    "duplicate_station_timestamps": 0,
+    "retained_observations": 4641
+  },
+  "source": {
+    "source_url": "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/access/2026/LCD_USW00014740_2026.csv",
+    "product": "NOAA NCEI LCDv2",
+    "license": "CC0-1.0",
+    "station_id": "USW00014740",
+    "collection_started_utc": "2026-12-06T17:33:56.985829+00:00",
+    "collected_at_utc": "2026-12-06T17:33:57.436415+00:00",
+    "source_etag": "\"1794335ef8ff9847790e6f6f51dfb813\"",
+    "source_last_modified": "Wed, 25 Nov 2026 23:01:35 GMT",
+    "full_source_sha256": "a49320ecca9091813a52bca8ea49188499bcbe5805038cbb9837f4d35f513452",
+    "full_source_bytes": 7330196,
+    "full_source_rows": 11765,
+    "excerpt_rows": 6115,
+    "excerpt_gzip_sha256": "fbf449e8a13de5be457147e342a96716f6f1cab07b51a408971bf40baf2005fa",
+    "amendment_sha256": "968aaf8a8a4d912a08474297fee9dbcb82cdc3df4f8f725d2dac73601aa1a808",
+    "archive_start_utc_inclusive": "2026-06-01T00:00:00+00:00",
+    "archive_stop_utc_exclusive": "2026-12-02T00:00:00+00:00",
+    "documentation": [
+      "https://www.ncei.noaa.gov/oa/local-climatological-data/v2/doc/lcdv2_DOCUMENTATION.pdf",
+      "https://aviationweather.gov/help/data/"
+    ]
+  },
+  "freeze": {
+    "frozen_at_utc": "2026-12-06T17:32:25.038975+00:00",
+    "training_frozen_at_utc": "2026-12-06T17:32:17.063894+00:00",
+    "selected_run_id": "E02",
+    "checkpoint_sha256": "f10de150d663684ca96e54633004cd8489af877b17e6284fd7231255baa4b0d7",
+    "selection_sha256": "0c627d9feae91d90580fbc331d4519b5ba71f22f10cada8f365db77045ab4083",
+    "protocol_sha256": "86e47762685f731c187a6e98dfc9636624ceb44570912005abfbd99b84e72db1"
+  },
+  "metrics": {
+    "gru": {
+      "mae_celsius": 1.9890628496805827,
+      "rmse_celsius": 2.6562596171352917
+    },
+    "persistence": {
+      "mae_celsius": 3.729027807712555,
+      "rmse_celsius": 4.459361405453337
+    },
+    "repeat_prior_day": {
+      "mae_celsius": 2.488055531183879,
+      "rmse_celsius": 3.214645294487378
+    }
+  }
+}

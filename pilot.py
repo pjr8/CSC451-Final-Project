@@ -46,7 +46,12 @@ def read_data():
             raise ValueError(f"Data checksum mismatch: {path}")
         frames.append(pd.read_csv(BytesIO(raw), sep="|", usecols=columns,
                                   dtype=str, keep_default_na=False))
-    frame = pd.concat(frames, ignore_index=True)
+    return clean_observations(pd.concat(frames, ignore_index=True))
+
+
+def clean_observations(frame):
+    """Apply the same fixed station, timestamp and quality rules to any raw frame."""
+    frame = frame.copy()
     counts = {"raw_records": len(frame)}
 
     frame["DATE"] = pd.to_datetime(frame["DATE"], utc=True, errors="coerce")

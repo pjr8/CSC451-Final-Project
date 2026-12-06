@@ -1,0 +1,22 @@
+{
+  "hardware": "CPU",
+  "training_windows": 15306,
+  "validation_windows": 3371,
+  "ridge_alpha": 1.0,
+  "mlp_architecture": [
+    336,
+    64,
+    24
+  ],
+  "mlp_parameters": 23128,
+  "mlp_batch_size": 128,
+  "mlp_optimizer": "Adam",
+  "mlp_learning_rate": 0.001,
+  "mlp_seed": 11,
+  "mlp_max_epochs": 12,
+  "mlp_patience": 4,
+  "mlp_best_epoch": 10,
+  "mlp_best_validation_mae_celsius": 2.930294377894509,
+  "fit_seconds": 2.0304552998859435,
+  "checkpoint_sha256": "9e3c0975d87b65eecdf17afeb111581fb50a638e92ed6c2140a863110666977d"
+}

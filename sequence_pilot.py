@@ -38,11 +38,11 @@ def make_sequences(frame, start, stop, history=HISTORY_HOURS, horizon=FORECAST_H
 
 
 class TemperatureGRU(nn.Module):
-    def __init__(self, hidden_size=256, layers=3, horizon=FORECAST_HOURS):
+    def __init__(self, hidden_size=256, layers=3, horizon=FORECAST_HOURS, head_dropout=0.1):
         super().__init__()
         # Keep dropout in the head: cuDNN recurrent dropout can crash at exit on Windows.
         self.gru = nn.GRU(1, hidden_size, num_layers=layers, batch_first=True, dropout=0.0)
-        self.head = nn.Sequential(nn.Linear(hidden_size, 32), nn.ReLU(), nn.Dropout(0.1),
+        self.head = nn.Sequential(nn.Linear(hidden_size, 32), nn.ReLU(), nn.Dropout(head_dropout),
                                   nn.Linear(32, horizon))
 
     def forward(self, x):

@@ -1,0 +1,7 @@
+run_id,RUN_NOTE,seed,learning_rate,optimizer,batch_size,hidden_size,layers,head_dropout,max_epochs,patience,parameters,best_validation_mae_celsius,best_epoch,epochs_run,training_time_seconds,validation_time_seconds,status,stop_reason,failed_epoch
+E01,Reference GRU,11,0.001,Adam,32,256,3,0.1,8,4,997432,2.7873603675853724,3,7,147.29230129998177,15.174860799917951,completed,early stopping,
+E02,Learning rate 0.0003,11,0.0003,Adam,32,256,3,0.1,8,4,997432,2.7531387588713003,7,8,146.03425269993022,15.107732099946588,completed,epoch cap,
+E03,Learning rate 0.003,11,0.003,Adam,32,256,3,0.1,8,4,997432,3.001295464644355,2,4,100.01173790008761,9.479482100112364,diverged,non-finite loss,5.0
+E04,SGD with momentum 0.9,11,0.001,SGD with momentum,32,256,3,0.1,8,4,997432,4.257148459818943,8,8,148.66291799978353,15.436333399964496,completed,epoch cap,
+E05,128 hidden units,11,0.001,Adam,32,128,3,0.1,8,4,253368,2.795417284350785,4,8,14.559195899870247,1.4551387003157288,completed,early stopping,
+E06,Output dropout 0.3,11,0.001,Adam,32,256,3,0.3,8,4,997432,2.9184583265510815,2,6,110.25676690018736,11.676112599903718,completed,early stopping,

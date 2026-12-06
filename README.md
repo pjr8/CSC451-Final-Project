@@ -1,188 +1,147 @@
-# CSC451 Final Project
+# Bradley Temperature Forecast
 
-Predict the **next 24 hourly temperatures** at Hartford Bradley International Airport from the **previous 14 days (336 hours)**. The model produces a full next-day temperature curve so a student can inspect the predicted daytime high, nighttime low, and hourly changes.
+CSC 451 final project · Paul Robinson, Shahzaib Raza, and Redwan Ahmed
 
-This expands the original three-hour, single-value task. It uses longer temporal context and a recurrent network to learn daily cycles and recent weather trends. Longer training alone is not evidence of better forecasts; compare the model with the baselines below.
+**[Open the live Streamlit app](https://bradley-temperature-forecast-716827939622.us-central1.run.app)** · **[Download the model weights](https://github.com/pjr8/CSC451-Final-Project/releases/tag/final-2026-12-07)**
 
-The [measured full-data epoch](results/sequence/README.md) projects to **12.4 minutes for 30 epochs**, including validation and checkpoint writes, on the RTX 3070 Ti. A T4 measurement is still required; the full 30-epoch run has not yet been performed.
+A student can upload two weeks of hourly temperatures from Hartford Bradley International Airport and see the next 24 hourly predictions, expected high and low, and historical error bands. The app includes a validation example for the live demo.
 
-## November 18 progress
+The selected GRU averaged **2.401°C MAE** across three seeds on the held-out test split, 0.026°C higher than the strongest baseline, Ridge regression (2.376°C). The preselected seed 11 checkpoint in the app scored **2.357°C MAE**.
 
-The [progress artifacts](results/progress_2026-11-18/) include the chronological split manifest, leakage audit, validation scores, learning curve, and experiment log. The initial GRU and baselines were compared on the same 3,371 validation windows. The test split is reserved for final evaluation.
+## Data and leakage checks
 
-Run the Streamlit demo from the repository root:
+We downloaded 40,052 raw 2023–2025 observations from NOAA’s Global Historical Climatology Network hourly archive for station `USW00014740` on November 4, 2026. The [20 original rows](data/raw_samples_20.psv), [source manifest](data/raw/manifest.json), and [cleaning rules](data/README.md) document the original source and CC0-1.0 license.
+
+The pipeline removed 2 invalid rows, 125 rows based on source or quality flags, and 0 duplicate timestamps. It retained 39,925 rows. The last valid reading in each hour defines the hourly temperature. Missing hours stay missing, so we discard windows that lack any required hour.
+
+| Split | Dates (UTC) | Complete windows |
+| --- | --- | --- |
+| Training | Jan 2, 2023 to Dec 29, 2024 | 15,306 |
+| Validation | Dec 30, 2024 to Jun 29, 2025 | 3,371 |
+| Held-out test | Jun 30 to Dec 28, 2025 | 2,528 |
+
+Each window uses 336 prior hourly temperatures as input and the next 24 NOAA readings as targets. We split by complete weeks before constructing windows, keep each window inside one split, and fit scaling on training data only. The same station appears in all three splits with disjoint time ranges. The independent [100-window audit](results/final/label_audit.json) matched every reading and target against raw records. This regression dataset has no classes, manual labels, or human subjects.
+
+## Model and training
+
+The GRU reads temperatures in time order and carries information across hours. Its 3 recurrent layers use 256 hidden units each. A 32-unit head produces all 24 temperatures together. The selected model has **997,432 trainable parameters**. Input shape is `[batch, 336, 1]` and output shape is `[batch, 24]`. At inference, the app converts predicted values back to Celsius.
+
+Selected settings: **Adam**, learning rate **0.0003**, batch size **32**, dropout **0.1** in the head, gradient clipping at 1.0, and mean squared error loss. We trained for up to 8 epochs and stopped after 4 without better validation MAE. Hardware: **NVIDIA GeForce RTX 3070 Ti**. Python 3.12.16, PyTorch 2.11.0+cu128, NumPy 2.3.5, pandas 3.0.1. See the [original pilot timing and T4 capacity attempts](results/sequence/README.md).
+
+The logged sweep and three refits used **20.77 minutes** for training and validation. This total includes the recorded divergent run and excludes startup, preparation, and its first interrupted attempt.
+
+## Experiment log
+
+Each row changes one setting relative to E01, with seed 11 and the same split. The six runs varied learning rate, optimizer, model width, and dropout. Training minutes exclude validation and preparation.
+
+| Run | Change | Settings¹ | Best val. MAE (°C) | Best epoch / run | Train (min) |
+| --- | --- | --- | --- | --- | --- |
+| E01 | Reference GRU | Adam; LR 0.001; 256 units; p=0.1 | 2.787 | 3 / 7 | 2.45 |
+| E02 | Learning rate 0.0003 | Adam; LR 0.0003; 256 units; p=0.1 | 2.753 | 7 / 8 | 2.43 |
+| E03 | Learning rate 0.003 | Adam; LR 0.003; 256 units; p=0.1 | 3.001 | 2 / 4 | 1.67 |
+| E04 | SGD with momentum 0.9 | SGD with momentum; LR 0.001; 256 units; p=0.1 | 4.257 | 8 / 8 | 2.48 |
+| E05 | 128 hidden units | Adam; LR 0.001; 128 units; p=0.1 | 2.795 | 4 / 8 | 0.24 |
+| E06 | Output dropout 0.3 | Adam; LR 0.001; 256 units; p=0.3 | 2.918 | 2 / 6 | 1.84 |
+
+¹ All runs use batch size 32 and three recurrent layers. The [experiment CSV](results/final/experiments.csv) records the complete settings and stop reasons. Non-finite loss disqualified E03 at epoch 5. Its best score and epoch count reflect the finite epochs.
+
+We chose **E02** (Learning rate 0.0003) at **2.753°C validation MAE**, a **0.034°C** improvement over the reference. Its best checkpoint was epoch 7 of 8. We froze the configuration, trained seeds 11, 22, and 33, and scored all frozen runs together in one [test evaluation](results/final/test_evaluation.json). The app serves seed 11, designated before test scoring.
+
+The 128-unit run reached 2.795°C validation MAE with 253,368 parameters. It trained in 14.6 seconds, compared with 147.3 seconds for the reference. It offers a lower-compute option for a future run.
+
+For the representative seed, training loss kept falling overall after epoch 7, while validation loss rose by 1.05°C² to 14.60°C². This divergence suggests overfitting. We use the checkpoint with lowest validation MAE.
+
+![Training and validation loss by epoch](results/final/learning_curves.png)
+
+## Held-out results
+
+MAE measures average absolute error. RMSE gives larger misses more weight. Both are reported in °C across 60,672 hourly predictions per model. A confusion matrix applies to classification. This project predicts continuous temperatures.
+
+| Model | MAE (°C) | RMSE (°C) | GRU train time (min) |
+| --- | --- | --- | --- |
+| Persistence | 4.090 | 5.267 | — |
+| Repeat prior day | 3.303 | 4.343 | — |
+| Ridge regression | 2.376 | 3.208 | — |
+| Small MLP | 2.498 | 3.337 | — |
+| GRU seed 11 | 2.357 | 3.135 | 2.47 |
+| GRU seed 22 | 2.458 | 3.250 | 2.57 |
+| GRU seed 33 | 2.389 | 3.192 | 2.67 |
+| **GRU mean ± sample SD** | **2.401 ± 0.051** | **3.193 ± 0.057** | — |
+
+Persistence repeats the latest value. Repeat prior day uses the preceding 24-hour curve. Ridge fits a linear mapping with α = 1. The small MLP maps 336 inputs through one 64-unit hidden layer to 24 outputs. Its best validation MAE was 2.930°C. All methods predict the same targets.
+
+![Test MAE by forecast lead](results/final/test_error_by_lead.png)
+
+## What went wrong
+
+For the seed 11 model, test MAE increased from **0.91°C at +1 hour** to **2.91°C at +24 hours**. Among 12 large-error windows with separate target ranges, 10 ran warm, 2 ran cold, and 11 understated the observed daily temperature swing. These cases are selected for large errors and describe failure modes rather than typical forecasts.
+
+The highest-error window began at 2025-12-25T18:00:00+00:00. At hour +21, the model predicted 5.6°C and the recorded value was -8.3°C. The app uses one station’s temperature history. Weather fronts and other abrupt changes are hard to anticipate from that input alone.
+
+![Observed and predicted temperatures in the highest-error test window](results/final/largest_error_forecast.png)
+
+[Review all 12 error examples](results/final/error_examples.csv) and the [complete by-lead results](results/final/test_by_lead.csv).
+
+## Fresh data collected after model freeze
+
+The initial GHCNh download yielded zero eligible windows under the original filter. Its 2026 source codes carried blank legacy quality flags. We retained that outcome and used NOAA Local Climatological Data v2 from the same station, checking hourly dry-bulb temperatures and timestamps against the original KBDL weather reports. The frozen model and calendar selection rule stayed fixed. [Protocol amendment](data/FRESH_PROTOCOL_AMENDMENT.md).
+
+We retrieved previously unused 2026 NOAA data after freezing the model and scored the first 30 eligible daily origins in the predefined calendar. The selected origins span 2026-07-01 through 2026-08-21 UTC and their 24-hour targets do not overlap. These are retrospective forecasts from a new archive download. The weather observations had already occurred.
+
+| Forecast | Fresh MAE (°C) | Fresh RMSE (°C) |
+| --- | --- | --- |
+| GRU seed 11 | 1.989 | 2.656 |
+| Persistence | 3.729 | 4.459 |
+| Repeat prior day | 2.488 | 3.215 |
+
+The GRU’s fresh MAE was 0.37°C lower than its 2.36°C 2025 test MAE. The fresh sample uses one daily origin and a much shorter calendar period, so the difference can reflect season, origin time, or sample composition. [Protocol](data/FRESH_PROTOCOL.md) · [Fresh collection and results](results/final/fresh/report.json).
+
+## Run the app
+
+Open the [deployed app](https://bradley-temperature-forecast-716827939622.us-central1.run.app) and choose the included example to see a forecast. For uploads use `timestamp_utc,temperature_c` and exactly 336 unique, consecutive UTC hour timestamps, oldest first. Download the 24 predictions and error bands as a CSV.
+
+![The Bradley Forecast app showing the next 24 hours and the hourly error band](results/final/demo-preview.png)
+
+The app caches the GRU on CPU and loads a local checkpoint or downloads checksum-verified weights from the GitHub Release. It shows approximate 90% **pointwise** bands built from 3,371 validation windows. On the held-out test split, 93.7% of individual targets fell inside the band. Coverage can shift with weather patterns, and the figure does not give the chance that all 24 predictions land within their bands.
+
+With Python 3.12 on Windows, run these from the repository root in PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.fileWatcherType none
+```
+
+On macOS or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` in place of the Windows executable. The [Docker fallback](DEPLOYMENT.md#local-docker-fallback) uses the packaged checkpoint.
+
+## Reproduce the work
+
+Use Python 3.12. The recorded GPU runs used CUDA 12.8. For GPU training, install the matching PyTorch CUDA wheel in place of the CPU wheel. Use a new output directory for reproductions, separate from the submitted evaluation.
 
 ```bash
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements-app.txt
-python -m streamlit run app.py
+python data/download_data.py
+python progress_splits.py
+python label_audit.py
+python final_training.py --output-dir outputs/reproduction --runs-dir outputs/reproduction_runs
+python final_evaluate.py fit-baseline --output-dir outputs/reproduction
+python final_evaluate.py score --output-dir outputs/reproduction
+python -m unittest discover -s tests -v
+python -m unittest discover -s tests_app -v
 ```
 
-Use the built-in example or upload a CSV with 336 consecutive hourly readings. The app loads the saved GRU checkpoint on CPU and displays the next 24 hourly temperatures.
+See the [fresh archive protocol](data/FRESH_PROTOCOL.md) for separate data collection. Installation for plots and Docker deployment is documented in [Deployment and demo](DEPLOYMENT.md). Earlier milestones remain in [proposal pilot](results/sequence/README.md) and [November 18 progress](results/progress_2026-11-18/README.md).
 
-## Model and exact input
+## Team contributions and AI use
 
-| Item | Specification |
-|---|---|
-| Station | Hartford Bradley, Connecticut; `USW00014740` |
-| Input | 336 consecutive hourly temperatures in Celsius, oldest first |
-| Input tensor | `float32`, shape `(batch_size, 336, 1)` |
-| Target | 24 temperatures: `T(t+1)` through `T(t+24)` |
-| Output tensor | Shape `(batch_size, 24)`; converted back to Celsius |
-| Network | Three GRU layers with 256 hidden units, then `256 → 32 → 24` |
-| Parameters | 997,432, including biases |
-| Regularization | Dropout 0.1 in the output head; gradient clipping at norm 1.0 |
-| Training | Adam, learning rate 0.001, MSE loss, batch size 32, seed 11 |
-| Training cap | 30 epochs; stop after 5 epochs without better validation MAE |
+The final submission includes the team’s forecasting pipeline, model results, demo app, and presentation. The proposal assigned these areas of responsibility:
 
-```text
-Input  = [T(t−335), T(t−334), ..., T(t−1), T(t)]
-Target = [T(t+1), T(t+2), ..., T(t+24)]
-```
+| Teammate | Project responsibility |
+| --- | --- |
+| Paul Robinson | Model training and experiments |
+| Shahzaib Raza | Data collection, cleaning, and documentation |
+| Redwan Ahmed | Evaluation and Streamlit app |
 
-A GRU is a recurrent neural network that carries a learned state through the input sequence. The final state feeds the output head to predict all 24 future values. GRUs are listed as an option in the assignment but are outside the covered course material, so the team must explain how this model works.
-
-The planned app accepts `timestamp_utc,temperature_c` CSV data with exactly **336 unique, consecutive, hour-aligned UTC rows**, sorted oldest first. It does not require future targets. [Download a complete real input example](results/sequence/example_input.csv). For example, an input ending January 16 at 00:00 UTC predicts the 24 endpoints from January 16 at 01:00 through January 17 at 00:00 UTC.
-
-Fit one mean and standard deviation on the selected training inputs only. Standardize inputs and training targets with those values; convert predictions back with `prediction_c = prediction_scaled × std + mean`. Reuse the saved statistics for validation, testing, and the app. Timestamps, quality codes, station IDs, humidity, pressure, and wind are not network features.
-
-## Run the new pilot
-
-[`sequence_pilot.py`](sequence_pilot.py) defaults to **one epoch on the earliest 10% of eligible training examples**. The complete NOAA data is included in the repository; no data API key or additional download is needed.
-
-For an NVIDIA GPU with a compatible driver:
-
-```bash
-python -m pip install "torch==2.11.0+cu128" --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -r requirements.txt
-python sequence_pilot.py --require-gpu
-```
-
-To check one full-data epoch, including validation:
-
-```bash
-python sequence_pilot.py --require-gpu --fraction 1 --epochs 1 --output-dir outputs/full-epoch
-```
-
-To train the full configuration:
-
-```bash
-python sequence_pilot.py --require-gpu --fraction 1 --epochs 30 --output-dir outputs/full-run
-```
-
-Use `--require-t4` in place of `--require-gpu` when measuring on a Colab T4. It rejects other GPUs and CPU runtimes. `--cpu` is available for a small local check. The 12–15 minute goal is a compute budget; validation stopping can finish a run earlier. No artificial delays are added.
-
-### Google Colab
-
-Choose a T4 runtime and run:
-
-```python
-!git clone https://github.com/pjr8/CSC451-Final-Project.git
-%cd CSC451-Final-Project
-!pip -q install -r requirements.txt
-!python sequence_pilot.py --require-t4
-```
-
-Save output files before ending the Colab session, or use `--output-dir` with a mounted Google Drive directory.
-
-### Outputs
-
-- `sequence_report.json`: hardware, measured times, sample counts, settings, versions, and epoch history.
-- `sequence_checkpoint.pt`: selected model weights, architecture, and scaling statistics.
-- `example_input.csv`: the first real 336-hour input window.
-- `example_targets.csv`: its 24 observed future values, for inspecting the training labels.
-
-Results default to `outputs/sequence-pilot/`, which is excluded from Git. [Published benchmark results](results/sequence/README.md) distinguish the 10% pilot estimate from a measured full-data epoch. The checkpoint from one epoch is a pilot artifact, not the final trained model.
-
-## Data preparation and leakage prevention
-
-The [three original 2023–2025 station files](data/README.md) contain **40,052 raw observations**, compressed to about 3.1 MB. The script verifies checksums, rejects missing or unacceptable quality-flagged readings, and removes duplicate station/timestamp records.
-
-For each hourly endpoint `h`, retain the last valid report in `(h−1 hour, h]`. Do not fill empty hours. A training example needs **all 336 input hours and all 24 target hours**; discard incomplete windows. No future temperature enters the input or the scaler.
-
-| Split | Dates in UTC | Complete examples |
-|---|---|---:|
-| Training | January 2, 2023–December 29, 2024 | 15,306 |
-| Validation | December 30, 2024–June 29, 2025 | 3,371 |
-| Test | June 30–December 28, 2025 | 2,528 |
-
-Build hourly bins and windows separately in each chronological partition. Discard windows crossing a boundary, keeping complete weeks together. The default 10% pilot uses the first **1,531** training examples. It does not use validation or test values for training or scaling. Full-data runs use validation MAE to select a checkpoint and stop training; the test set remains unused until the final evaluation.
-
-## Evaluation plan
-
-Compare the 24-hour forecast with:
-
-1. Persistence: repeat the latest temperature for all 24 future hours.
-2. Daily repetition: repeat the previous 24-hour temperature curve.
-3. Linear or ridge regression: predict the same 24 targets from the same 336 input temperatures.
-
-Report MAE and RMSE in Celsius, both overall and separately for each forecast hour. Include training/validation curves, 10–20 large-error cases, and discussion of rapid temperature changes. Run seven logged experiments changing one factor at a time, select settings by validation MAE, then train the chosen configuration with seeds 11, 22, and 33. Evaluate the final test set once and later collect at least 30 fresh forecast cases.
-
-## Quota and original prototype
-
-The original GPU quota request was made on **November 2, 2026**. A follow-up request was approved on **November 4**, increasing the global GPU limit to 1. T4 allocation attempts in three US regions failed due to capacity, so the published local measurements use the RTX 3070 Ti. They are not T4 measurements.
-
-The original 24-input, three-hour MLP remains in [`pilot.py`](pilot.py), with its [historical benchmark](results/README.md). Its 0.81-minute estimate applies to that smaller task, not the current 24-hour recurrent forecast.
-
-## What the data means
-
-Each raw NOAA row is a weather observation from one station at one time. For this project, all observations come from Hartford Bradley International Airport. The recurrent model uses **temperature history only**. The other columns identify the station, organize the observations, or help check data quality.
-
-| Raw field | Meaning | How we will use it |
-|---|---|---|
-| `STATION` | Station identifier; `USW00014740` is Hartford Bradley. | Keep records from the chosen station. Not a numeric model input. |
-| `DATE` | Time of the observation, in UTC. | Sort readings, build hourly values, and align inputs with the future target. Not a numeric model input. |
-| `temperature` | Air temperature near 2 metres above the ground, in degrees Celsius. `10.0` means **10.0°C**, not 1.0°C. | The measured value used to build the 336 input temperatures and the training target. |
-| `temperature_Quality_Code` | NOAA quality-control result. Its meaning depends on the source. | Filter readings before training; not a temperature or a confidence percentage. |
-| `temperature_Report_Type` | Weather-report format. `FM15` is a routine METAR, `FM16` is a special SPECI, and `FM12` is a fixed-land SYNOP report. | Preserve provenance; not a model input. |
-| `temperature_Source_Code` | Identifies the upstream source of the observation. | Interpret quality codes correctly and preserve provenance; not a model input. |
-
-In these samples, quality code `5` with source `343` means the value passed all quality checks and came from an NCEI source. Code `1` with source `223` means good quality. These definitions are source-specific; a larger code does not mean better quality. See the [NOAA documentation](https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh_DOCUMENTATION.pdf), sections IV, VI, and VII.
-
-## Raw data samples
-
-The table below displays selected columns from **20 original NOAA GHCNh records** for **Hartford Bradley International Airport, Connecticut (USW00014740)**. The original file preserves all **329 columns**, including NOAA metadata and quality flags.
-
-- [Full raw sample file](data/raw_samples_20.psv)
-- [Download the raw sample file](https://raw.githubusercontent.com/pjr8/CSC451-Final-Project/main/data/raw_samples_20.psv)
-- [Source details and file checksums](data/SOURCE.txt)
-
-| Row | Timestamp (UTC) | Temperature (°C) | Quality code | Report type | Source code |
-|---:|---|---:|---|---|---|
-| 1 | 2023-01-01 00:34:00 | 10.0 | 5 | FM16 | 343 |
-| 2 | 2023-01-01 00:51:00 | 10.0 | 5 | FM15 | 343 |
-| 3 | 2023-01-01 00:59:00 | 10.0 | 5 | FM16 | 343 |
-| 4 | 2023-01-01 01:20:00 | 10.0 | 5 | FM16 | 343 |
-| 5 | 2023-01-01 01:34:00 | 10.0 | 5 | FM16 | 343 |
-| 6 | 2023-01-01 01:51:00 | 9.4 | 5 | FM15 | 343 |
-| 7 | 2023-01-01 02:51:00 | 9.4 | 5 | FM15 | 343 |
-| 8 | 2023-01-01 03:46:00 | 9.0 | 5 | FM16 | 343 |
-| 9 | 2023-01-01 03:51:00 | 9.4 | 5 | FM15 | 343 |
-| 10 | 2023-01-01 04:01:00 | 10.0 | 5 | FM16 | 343 |
-| 11 | 2023-01-01 04:48:00 | 9.0 | 5 | FM16 | 343 |
-| 12 | 2023-01-01 04:51:00 | 10.0 | 5 | FM15 | 343 |
-| 13 | 2023-01-01 05:05:00 | 10.0 | 5 | FM16 | 343 |
-| 14 | 2023-01-01 05:12:00 | 10.0 | 5 | FM16 | 343 |
-| 15 | 2023-01-01 05:45:00 | 10.0 | 5 | FM16 | 343 |
-| 16 | 2023-01-01 05:51:00 | 10.0 | 5 | FM15 | 343 |
-| 17 | 2023-01-01 06:00:00 | 10.0 | 1 | FM12 | 223 |
-| 18 | 2023-01-01 06:44:00 | 10.0 | 5 | FM16 | 343 |
-| 19 | 2023-01-01 06:51:00 | 10.0 | 5 | FM15 | 343 |
-| 20 | 2023-01-01 07:17:00 | 10.6 | 5 | FM16 | 343 |
-
-These are the first 20 observations in the station's 2023 source file. Multiple observations can occur within an hour. They are raw source samples, not 20 complete forecasting examples. The scripts clean the observations and aggregate them into hourly values before building training examples.
-
-## Reading the full samples
-
-`data/raw_samples_20.psv` is a UTF-8 text file. A pipe (`|`) separates columns, the first line contains column names, and the next 20 lines contain the original records. Open it in a text editor or import it into a spreadsheet using `|` as the delimiter. Blank fields are preserved.
-
-The preview above displays `DATE`, `temperature`, `temperature_Quality_Code`, `temperature_Report_Type`, and `temperature_Source_Code`. Temperature is in Celsius and timestamps are UTC. NOAA defines the quality, report, and source codes in its documentation.
-
-## Source and license
-
-- **Dataset:** NOAA Global Historical Climatology Network hourly (GHCNh).
-- **Original file:** [GHCNh_USW00014740_2023.psv](https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/2023/psv/GHCNh_USW00014740_2023.psv).
-- **Downloaded:** November 4, 2026.
-- **Selection:** First 20 data records, with the complete original header. No values, flags, record order, or line endings were changed in the raw sample file.
-- **Documentation:** [NOAA GHCNh documentation](https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh_DOCUMENTATION.pdf).
-- **Data license:** CC0-1.0, as stated in [NOAA's dataset metadata](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C01688).
-- **Dataset citation:** Menne et al. (2023), *Global Historical Climatology Network-Hourly (GHCNh)*, NOAA NCEI, [doi:10.25921/jp3d-3v19](https://doi.org/10.25921/jp3d-3v19). Subset: station USW00014740, first 20 records of 2023; accessed November 4, 2026.
+Codex assisted with implementation, model experiments, checking dataset and evaluation outputs, Streamlit design, deployment, packaging, and presentation preparation. OpenAI ImageGen created the PowerPoint cover illustration. Forecasts, figures, and scores use the executed runs and evidence files linked above.

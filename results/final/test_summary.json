@@ -1,0 +1,128 @@
+{
+  "split": "test",
+  "test_windows": 2528,
+  "scored_temperature_values": 60672,
+  "selected_run_id": "E02",
+  "representative_seed": 11,
+  "representative_gru": {
+    "model": "GRU",
+    "seed": 11,
+    "test_windows": 2528,
+    "mae_celsius": 2.3569569544088615,
+    "rmse_celsius": 3.1352426188930957
+  },
+  "gru_three_seed": {
+    "mae_mean_celsius": 2.401247120609064,
+    "mae_sd_celsius": 0.051471021537920374,
+    "rmse_mean_celsius": 3.192545393741058,
+    "rmse_sd_celsius": 0.05736408256112731
+  },
+  "scores": [
+    {
+      "model": "Persistence",
+      "seed": null,
+      "test_windows": 2528,
+      "mae_celsius": 4.089644317766691,
+      "rmse_celsius": 5.26657647213847
+    },
+    {
+      "model": "Repeat prior day",
+      "seed": null,
+      "test_windows": 2528,
+      "mae_celsius": 3.3029568816460513,
+      "rmse_celsius": 4.3426213665690465
+    },
+    {
+      "model": "Ridge regression",
+      "seed": null,
+      "test_windows": 2528,
+      "mae_celsius": 2.3756482996478794,
+      "rmse_celsius": 3.208368967196154
+    },
+    {
+      "model": "Small MLP",
+      "seed": null,
+      "test_windows": 2528,
+      "mae_celsius": 2.497811934089422,
+      "rmse_celsius": 3.336583866464602
+    },
+    {
+      "model": "GRU",
+      "seed": 11,
+      "test_windows": 2528,
+      "mae_celsius": 2.3569569544088615,
+      "rmse_celsius": 3.1352426188930957
+    },
+    {
+      "model": "GRU",
+      "seed": 22,
+      "test_windows": 2528,
+      "mae_celsius": 2.4577149649854073,
+      "rmse_celsius": 3.2499705880755374
+    },
+    {
+      "model": "GRU",
+      "seed": 33,
+      "test_windows": 2528,
+      "mae_celsius": 2.3890694424329237,
+      "rmse_celsius": 3.19242297425454
+    }
+  ],
+  "interval_coverage_test": {
+    "overall": 0.9372527689873418,
+    "by_lead": [
+      0.9022943037974683,
+      0.9228639240506329,
+      0.9193037974683544,
+      0.930379746835443,
+      0.932753164556962,
+      0.9371044303797469,
+      0.9375,
+      0.9426424050632911,
+      0.9465981012658228,
+      0.944620253164557,
+      0.9477848101265823,
+      0.9525316455696202,
+      0.9537183544303798,
+      0.9517405063291139,
+      0.9513449367088608,
+      0.9434335443037974,
+      0.9438291139240507,
+      0.9406645569620253,
+      0.9359177215189873,
+      0.9378955696202531,
+      0.930379746835443,
+      0.930379746835443,
+      0.930379746835443,
+      0.928006329113924
+    ]
+  },
+  "error_analysis": {
+    "selection": "Highest 24-hour MAE among greedily selected non-overlapping forecast target ranges.",
+    "examples": 12,
+    "warm_bias_examples": 10,
+    "cold_bias_examples": 2,
+    "understated_swing_examples": 11,
+    "median_test_window_mae_celsius": 2.010055859883626,
+    "median_selected_window_mae_celsius": 6.891207029422124,
+    "mae_hour_1_celsius": 0.9132113465685633,
+    "mae_hour_24_celsius": 2.912438622899825,
+    "worst_case": {
+      "rank": 1,
+      "origin_utc": "2025-12-25T18:00:00+00:00",
+      "window_mae_celsius": 9.315341939528784,
+      "mean_signed_error_celsius": 9.315341939528784,
+      "bias_direction": "warm",
+      "worst_lead_hour": 21,
+      "worst_target_utc": "2025-12-26T15:00:00+00:00",
+      "worst_prediction_celsius": 5.597222805023193,
+      "worst_observed_celsius": -8.300000190734863,
+      "worst_absolute_error_celsius": 13.897222995758057,
+      "starting_temperature_celsius": 5.599999904632568,
+      "observed_swing_celsius": 14.399999618530273,
+      "predicted_swing_celsius": 5.281806945800781
+    }
+  },
+  "demo_origin_utc": "2025-06-28T23:00:00+00:00",
+  "selection_sha256": "0c627d9feae91d90580fbc331d4519b5ba71f22f10cada8f365db77045ab4083"
+}

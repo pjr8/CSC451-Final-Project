@@ -1,0 +1,8 @@
+{
+  "frozen_at_utc": "2026-12-06T17:32:25.038975+00:00",
+  "training_frozen_at_utc": "2026-12-06T17:32:17.063894+00:00",
+  "selected_run_id": "E02",
+  "checkpoint_sha256": "f10de150d663684ca96e54633004cd8489af877b17e6284fd7231255baa4b0d7",
+  "selection_sha256": "0c627d9feae91d90580fbc331d4519b5ba71f22f10cada8f365db77045ab4083",
+  "protocol_sha256": "86e47762685f731c187a6e98dfc9636624ceb44570912005abfbd99b84e72db1"
+}

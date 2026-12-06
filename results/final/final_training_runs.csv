@@ -1,0 +1,4 @@
+run_id,RUN_NOTE,seed,learning_rate,optimizer,batch_size,hidden_size,layers,head_dropout,max_epochs,patience,parameters,best_validation_mae_celsius,best_epoch,epochs_run,status,stop_reason,failed_epoch,training_time_seconds,validation_time_seconds
+F11,Repeat selected E02 with seed 11,11,0.0003,Adam,32,256,3,0.1,8,4,997432,2.7531387588713003,7,8,completed,epoch cap,,148.48136499989778,15.029132000170648
+F22,Repeat selected E02 with seed 22,22,0.0003,Adam,32,256,3,0.1,8,4,997432,2.7819233071517604,4,8,completed,early stopping,,154.1446677003987,16.097901599714532
+F33,Repeat selected E02 with seed 33,33,0.0003,Adam,32,256,3,0.1,8,4,997432,2.788794725990052,7,8,completed,epoch cap,,160.01520440052263,17.081591499969363

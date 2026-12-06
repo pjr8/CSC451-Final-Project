@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .venv/
 outputs/
+results/final/*checkpoint.pt
+results/final/baseline_models.pt
